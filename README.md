@@ -17,3 +17,15 @@
 The application supplies the expected approval record in these fixtures. An AWS integration must read registry approval and artifact metadata from trusted sources, verify artifact bytes against the digest, protect the release record and enforce the decision before deployment. The example makes no calls to AWS.
 
 **Service references** · [SageMaker Model Registry](https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry.html) · [Deployment guardrails](https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails.html)
+
+## Mocked promotion and rollback
+
+[Release workflow](release_workflow.py) · [Service tests](test_release_workflow.py)
+
+Run `python -m unittest discover -v`. A mock supplies registry approval and the current endpoint configuration. The tests check for zero deployment calls after rejection, record the preceding configuration, and avoid overwriting a newer release during rollback. The code only submits changes; an operator must monitor completion and verify health separately. A real coordinator must serialize changes and persist the change record before dispatch so an interrupted operation can be reconciled. The trusted manifest and its configuration binding are preconditions, not verified by this mock.
+
+## Build identity
+
+[OIDC trust policy](identity/build-trust.json) · [Build permissions](identity/build-permissions.json) · [Policy checks](test_build_identity.py)
+
+The example binds the build role to this repository's main branch and the AWS audience. It reads one example input prefix and explicitly denies endpoint invocation. The policies are fixtures with a fictional account and bucket. A job using a GitHub environment has a different default subject. For a deployment job, use a separate role with an exact environment subject and protect that environment through branch and reviewer rules. No cloud credentials are issued by this project.
