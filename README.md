@@ -14,7 +14,7 @@
 
 [release_gate.py](release_gate.py) compares the requested package, immutable image and artifact digests, and target endpoint with a trusted approval record. Run `python -m unittest -v` from the repository root. The four test methods cover valid promotion, missing approval, identity mismatches and mutable references.
 
-The application supplies the expected approval record in these fixtures. An AWS integration must read registry approval and artifact metadata from trusted sources, verify artifact bytes against the digest, protect the release record and enforce the decision before deployment. The example makes no calls to AWS.
+The application supplies the expected approval record in these fixtures. An AWS integration must read registry approval and artifact metadata from trusted sources, verify artifact bytes against the digest, protect the release record and enforce the decision before deployment. The release checks run locally without AWS API calls.
 
 **Service references** · [SageMaker Model Registry](https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry.html) · [Deployment guardrails](https://docs.aws.amazon.com/sagemaker/latest/dg/deployment-guardrails.html)
 
@@ -28,4 +28,4 @@ Run `python -m unittest discover -v`. A mock supplies registry approval and the 
 
 [OIDC trust policy](identity/build-trust.json) · [Build permissions](identity/build-permissions.json) · [Policy checks](test_build_identity.py)
 
-The example binds the build role to this repository's main branch and the AWS audience. It reads one example input prefix and explicitly denies endpoint invocation. The policies are fixtures with a fictional account and bucket. A job using a GitHub environment has a different default subject. For a deployment job, use a separate role with an exact environment subject and protect that environment through branch and reviewer rules. No cloud credentials are issued by this project.
+The trust policy restricts the build role to this repository’s main branch and the AWS audience. The permissions policy grants read access to one input prefix and explicitly denies endpoint invocation. The policies are fixtures with a fictional account and bucket. A job using a GitHub environment has a different default subject. For a deployment job, use a separate role with an exact environment subject and protect that environment through branch and reviewer rules. No cloud credentials are issued by this project.
